@@ -1,0 +1,14 @@
+{
+  "project": "Uzbek Alphabet Bot",
+  "status": "initial-mvp",
+  "notes": [
+    "This file documents the conversion scope.",
+    "Verify every mapping against the official alphabet and orthography before production use."
+  ],
+  "old_to_new": {
+    "Oʻ": "Ö",
+    "Gʻ": "Ğ",
+    "Sh": "Ş",
+    "Ch": "Ç"
+  }
+}
