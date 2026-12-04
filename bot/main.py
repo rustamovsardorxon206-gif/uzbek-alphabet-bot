@@ -1,6 +1,8 @@
-﻿import asyncio
+import asyncio
 import logging
+import os
 import time
+from aiohttp import web
 
 from aiogram import Bot, Dispatcher
 from aiogram.exceptions import TelegramBadRequest, TelegramForbiddenError
@@ -35,6 +37,26 @@ async def ad_cleanup_worker(bot: Bot) -> None:
         await asyncio.sleep(15)
 
 
+
+async def _health_handler(_request: web.Request) -> web.Response:
+    return web.Response(text="OK")
+
+
+async def start_health_server() -> web.AppRunner | None:
+    port_str = os.getenv("PORT", "").strip()
+    if not port_str.isdigit():
+        return None
+    app = web.Application()
+    app.router.add_get("/", _health_handler)
+    app.router.add_get("/health", _health_handler)
+    runner = web.AppRunner(app)
+    await runner.setup()
+    site = web.TCPSite(runner, "0.0.0.0", int(port_str))
+    await site.start()
+    logger.info("Health server listening on port %s", port_str)
+    return runner
+
+
 async def main():
     logging.basicConfig(level=logging.INFO)
     init_db()
@@ -47,6 +69,7 @@ async def main():
     dp.include_router(start_router)
     dp.include_router(convert_router)
 
+    runner = await start_health_server()
     cleanup_task = asyncio.create_task(ad_cleanup_worker(bot))
     try:
         await dp.start_polling(bot)
@@ -56,6 +79,8 @@ async def main():
             await cleanup_task
         except asyncio.CancelledError:
             pass
+        if runner is not None:
+            await runner.cleanup()
         await bot.session.close()
 
 

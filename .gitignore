@@ -6,3 +6,6 @@ __pycache__/
 .vscode/
 
 data/users.db
+*.pyc
+data/*.db
+data/*.db-*
